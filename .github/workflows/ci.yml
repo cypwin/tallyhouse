@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Every step only reads the code. None needs a secret or writes anything back.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # A job of its own, so that a lint error cannot hide whether the tests pass. One
+    # Python version that fails does not stop the others.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q -rs
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests examples
+      - run: mypy src
+
+  no-model:
+    # tallyhouse never calls a model and opens no connection. This job looks for the
+    # names of the usual client libraries in the code. tests/test_only_reads.py checks
+    # that no command opens a connection.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No model client and no web library in the code
+        run: |
+          # Without this line a moved folder would pass, because nothing is searched.
+          test -f src/tallyhouse/__init__.py
+          # Only *.py: the invented transcripts hold model names as data.
+          if grep -rEn --include='*.py' 'ollama|embedding|11434|requests|httpx|openai|anthropic' src/tallyhouse/; then
+            echo "The lines above name a model client or a web library. tallyhouse must not use one." >&2
+            exit 1
+          fi
+          echo "none found"
+
+  package:
+    # What `pip install tallyhouse` gives a user: the built package in an environment
+    # with nothing else, run from a folder outside the checkout.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Install the wheel and the source package, each alone
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel"
+          "$RUNNER_TEMP/wheel/bin/pip" install dist/*.whl
+          python -m venv "$RUNNER_TEMP/sdist"
+          "$RUNNER_TEMP/sdist/bin/pip" install dist/*.tar.gz
+      - name: Run both outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          fake="$GITHUB_WORKSPACE/tests/corpus_fake"
+          for env in wheel sdist; do
+            "$env/bin/tallyhouse" --version
+            "$env/bin/tallyhouse" selftest
+            "$env/bin/tallyhouse" coverage --projects-dir "$fake/projects" --state-dir "$fake/state"
+          done
+      - name: The JSON of the self-check says the same
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel/bin/tallyhouse selftest --json > selftest.json
+          wheel/bin/python - <<'PY'
+          import json
+          d = json.load(open("selftest.json"))
+          assert d["schema"] == "tallyhouse-selftest/v1", d["schema"]
+          assert d["ok"] is True, [f["name"] for f in d["fixtures"] if not f["ok"]]
+          assert d["highest_passing_version"] == d["pinned_ceiling"], d
+          PY
