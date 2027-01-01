@@ -1,0 +1,414 @@
+{
+  "schema": "tallyhouse-fixtures/v1",
+  "fixtures": [
+    {
+      "file": "09-cli-2-1-302-mid-turn.jsonl",
+      "synthetic": true,
+      "shape": "Invented. Record shapes of CLI 2.1.302. Holds the record types api-request, api-request-blob, api-request-shape, agent-color and continued-in, and a message typed while Claude works in its four on-disk copies (queue-operation enqueue + remove, queued_command attachment, api-request-blob): exactly one is voiced HUMAN. Pause 2 adds a task-notification and a peer queued_command (never HUMAN) and an interrupt re-delivery: the queued words re-submitted as a typed prompt count once. Three typed pauses (closed, closed, awaiting).",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixture_09.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 19682
+      },
+      "expect": {
+        "records": 56,
+        "unparsable_lines": 0,
+        "version": "2.1.302",
+        "boundary_rule": "promptSource",
+        "session_origin": "human",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 3,
+        "pause_states": [
+          "closed",
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 3,
+          "interrupted": 1
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 0,
+        "record_types": {
+          "agent-color": 1,
+          "ai-title": 4,
+          "api-request": 5,
+          "api-request-blob": 4,
+          "api-request-shape": 1,
+          "assistant": 4,
+          "atis-latch": 4,
+          "attachment": 7,
+          "continued-in": 1,
+          "cost-state": 1,
+          "last-prompt": 4,
+          "mode": 4,
+          "permission-mode": 4,
+          "queue-operation": 6,
+          "user": 6
+        },
+        "subagent_reports": 0,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 4,
+          "human": 4,
+          "none": 45,
+          "pasted": 1,
+          "tool": 2
+        }
+      }
+    },
+    {
+      "file": "10-cli-2-1-350-relocated.jsonl",
+      "synthetic": true,
+      "shape": "Invented. Record shapes of CLI 2.1.350. Holds the record types api-request-route, call-started, session-owner, relocated and tools-used, a session that moves into a worktree, and one message typed while Claude works. Two typed pauses (closed, awaiting), one command. Pause 2 adds a task-notification with toolsUsedDelta and a subagent report handed back as a peer queued_command: neither is ever HUMAN.",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixtures_10_11.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 26358
+      },
+      "expect": {
+        "records": 71,
+        "unparsable_lines": 0,
+        "version": "2.1.350",
+        "boundary_rule": "promptSource",
+        "session_origin": "human",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 2,
+        "pause_states": [
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 2
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 1,
+        "record_types": {
+          "ai-title": 4,
+          "api-request": 4,
+          "api-request-blob": 4,
+          "api-request-route": 4,
+          "api-request-shape": 1,
+          "assistant": 6,
+          "atis-latch": 4,
+          "attachment": 3,
+          "call-started": 3,
+          "cost-state": 1,
+          "last-prompt": 4,
+          "mode": 4,
+          "permission-mode": 4,
+          "queue-operation": 6,
+          "relocated": 4,
+          "session-owner": 4,
+          "tools-used": 2,
+          "user": 5,
+          "worktree-state": 4
+        },
+        "subagent_reports": 0,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 6,
+          "human": 3,
+          "none": 59,
+          "tool": 3
+        }
+      }
+    },
+    {
+      "file": "11-cli-2-1-354-wire-inputs.jsonl",
+      "synthetic": true,
+      "shape": "Invented. Record shapes of CLI 2.1.354. Holds the record types api-request-route, call-started, session-owner, relocated and tools-used, a session that moves into a worktree, and one message typed while Claude works. Two typed pauses (closed, awaiting), one command. Shapes 2.1.350 does not write: wireToolInputs on every tool call (once differing from the shown input), toolInputCopies, toolResultParts, toolResultWriteKind, stoppedTaskId, staysIfReplyIsCut, auto_mode_rules, and a Stop hook text with hookFeedback (INJECTED, never HUMAN). The session also leaves the worktree again. The version ceiling rests on this file.",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixtures_10_11.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 31550
+      },
+      "expect": {
+        "records": 80,
+        "unparsable_lines": 0,
+        "version": "2.1.354",
+        "boundary_rule": "promptSource",
+        "session_origin": "human",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 2,
+        "pause_states": [
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 2
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 1,
+        "record_types": {
+          "ai-title": 4,
+          "api-request": 4,
+          "api-request-blob": 4,
+          "api-request-route": 4,
+          "api-request-shape": 1,
+          "assistant": 8,
+          "atis-latch": 4,
+          "attachment": 4,
+          "call-started": 5,
+          "cost-state": 1,
+          "last-prompt": 4,
+          "mode": 4,
+          "permission-mode": 4,
+          "queue-operation": 4,
+          "relocated": 5,
+          "session-owner": 4,
+          "tools-used": 3,
+          "user": 8,
+          "worktree-state": 5
+        },
+        "subagent_reports": 0,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 8,
+          "human": 3,
+          "injected": 1,
+          "none": 63,
+          "tool": 5
+        }
+      }
+    },
+    {
+      "file": "12-cli-2-1-354-progress-notes.jsonl",
+      "synthetic": true,
+      "shape": "Invented. Record shapes of CLI 2.1.354 with Opus 5.6. What Claude says between tool calls: three progress notes (thinking blocks with text, reworded by the API) beside empty reasoning blocks, one short remark that stayed an exact text block, and API messages split over several records. Two notes are traps: a command in backticks and a next-session marker, neither to be lifted. Also one message typed while Claude works and the five record types files 10 and 11 pin, in a session that enters and leaves a worktree. Two typed pauses (closed, awaiting), one command.",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixture_12.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 38782
+      },
+      "expect": {
+        "records": 83,
+        "unparsable_lines": 0,
+        "version": "2.1.354",
+        "boundary_rule": "promptSource",
+        "session_origin": "human",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 2,
+        "pause_states": [
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 2
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 1,
+        "record_types": {
+          "ai-title": 4,
+          "api-request": 4,
+          "api-request-blob": 4,
+          "api-request-route": 4,
+          "assistant": 18,
+          "atis-latch": 4,
+          "attachment": 1,
+          "call-started": 5,
+          "cost-state": 1,
+          "last-prompt": 4,
+          "mode": 4,
+          "permission-mode": 4,
+          "queue-operation": 2,
+          "relocated": 5,
+          "session-owner": 4,
+          "tools-used": 3,
+          "user": 7,
+          "worktree-state": 5
+        },
+        "subagent_reports": 0,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 18,
+          "human": 3,
+          "none": 57,
+          "tool": 5
+        },
+        "notes": 3,
+        "notes_without_text": 0,
+        "unplaced_thinking": 0
+      }
+    },
+    {
+      "file": "13-cli-2-1-354-declined-call.jsonl",
+      "synthetic": true,
+      "shape": "Invented. Record shapes of CLI 2.1.354. A tool call the user refuses: its declined-call record, the refused result, and the copy of that result in an api-request-blob record, which is no second error; a second declined-call for a call made by a subagent; both written again after the user's next message. That message opens with <pasted_content id=…>, which is the user's prompt and not an unknown envelope. Also one message typed while Claude works, one progress note, and the record types files 10 to 12 pin, in a session that enters and leaves a worktree. Two typed pauses (closed, awaiting), no command.",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixture_13.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 29138
+      },
+      "expect": {
+        "records": 73,
+        "unparsable_lines": 0,
+        "version": "2.1.354",
+        "boundary_rule": "promptSource",
+        "session_origin": "human",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 2,
+        "pause_states": [
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 2
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 0,
+        "record_types": {
+          "ai-title": 4,
+          "api-request": 3,
+          "api-request-blob": 3,
+          "api-request-route": 4,
+          "assistant": 11,
+          "atis-latch": 4,
+          "attachment": 1,
+          "call-started": 3,
+          "cost-state": 1,
+          "declined-call": 4,
+          "last-prompt": 4,
+          "mode": 4,
+          "permission-mode": 4,
+          "queue-operation": 2,
+          "relocated": 5,
+          "session-owner": 4,
+          "tools-used": 2,
+          "user": 5,
+          "worktree-state": 5
+        },
+        "subagent_reports": 0,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 11,
+          "human": 3,
+          "none": 56,
+          "tool": 3
+        },
+        "notes": 1,
+        "notes_without_text": 0,
+        "unplaced_thinking": 0,
+        "tool_errors": 1
+      }
+    },
+    {
+      "file": "14-cli-2-1-119-older-shapes.jsonl",
+      "synthetic": true,
+      "shape": "Invented. The older shapes. No record carries promptSource, so the shape heuristic carries the whole file. A slash command opens the session and Claude works on it before the first typed prompt; two more command envelopes stand between the prompts; a teammate's message is an untagged user record. None of them is a prompt: two typed pauses (closed, awaiting), one command. Reasoning is stored as text with neither sign of a progress note. A file-history-snapshot and a file-history-delta, which no other shipped file holds. One agent file with its .meta.json.",
+      "source": {
+        "session_id": "invented (tests/fixtures/make_fixture_14.py)",
+        "project_slug": "none (invented)",
+        "window": "whole file",
+        "bytes": 12615
+      },
+      "expect": {
+        "records": 24,
+        "unparsable_lines": 0,
+        "version": "2.1.119",
+        "boundary_rule": "heuristic",
+        "session_origin": "unknown",
+        "has_assistant_records": true,
+        "unknown_types": [],
+        "pauses": 2,
+        "pause_states": [
+          "closed",
+          "awaiting"
+        ],
+        "pause_origins": [
+          "human",
+          "human"
+        ],
+        "trigger_kinds": [
+          "human_prompt",
+          "human_prompt"
+        ],
+        "trigger_census": {
+          "human_prompt": 2,
+          "skill_preamble": 3,
+          "task_notification": 1,
+          "teammate_message": 1
+        },
+        "tag_shaped_human_prompts": 0,
+        "commands": 1,
+        "record_types": {
+          "agent-name": 1,
+          "assistant": 6,
+          "custom-title": 1,
+          "file-history-delta": 1,
+          "file-history-snapshot": 1,
+          "last-prompt": 2,
+          "permission-mode": 1,
+          "system": 1,
+          "user": 10
+        },
+        "subagent_reports": 1,
+        "workflow_runs": 0,
+        "voice_census": {
+          "assistant": 6,
+          "human": 2,
+          "injected": 5,
+          "none": 8,
+          "teammate": 1,
+          "tool": 2
+        },
+        "notes": 0,
+        "notes_without_text": 0,
+        "unplaced_thinking": 0,
+        "tool_errors": 0
+      }
+    }
+  ]
+}
