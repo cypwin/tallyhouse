@@ -1,0 +1,116 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]  # 77 is the first that reads `license = "MIT"`
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tallyhouse"
+version = "0.2.23"  # also in src/tallyhouse/__init__.py; a test compares the two
+description = "Read your Claude Code session transcripts as typed Python data: exact passages and counts, never summaries. With a command line."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Cyprian Winogradow" }]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "pyyaml>=6",
+]
+keywords = [
+    "claude-code", "transcripts", "session-history", "session-logs", "jsonl", "parser",
+    "search", "cli",
+]
+# Only systems and Python versions that the tests run on.
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/cypwin/tallyhouse"
+Repository = "https://github.com/cypwin/tallyhouse"
+Issues = "https://github.com/cypwin/tallyhouse/issues"
+Changelog = "https://github.com/cypwin/tallyhouse/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# ruff and mypy are held to the series the code was checked with, because a newer one
+# can bring new rules and fail on code that nobody changed.
+dev = [
+    "pytest>=8",
+    "pytest-cov>=4",
+    "ruff>=0.16.4,<0.17",
+    "mypy>=2.3.1,<2.4",
+    "types-PyYAML",
+]
+
+[project.scripts]
+tallyhouse = "tallyhouse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tallyhouse = ["_fixtures/**/*", "py.typed"]
+
+# Without these two a source package carries the builder's login name in every entry.
+[tool.distutils.sdist]
+owner = "root"
+group = "root"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# ruff 0.16 has these on by default. They are named so that they stay on when a later
+# version changes its defaults.
+extend-select = [
+    "RUF022",  # __all__ is sorted
+    "FURB122", # writelines() in place of write() in a loop
+    "FURB192", # min() in place of sorted()[0]
+    "PLC0414", # no import alias that changes nothing
+    "UP028",   # `yield from` in place of a loop that yields
+    "PIE810",  # one startswith() with a tuple in place of several
+    "UP031",   # no % formatting
+    "SIM114",  # no two branches with the same body
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The alias marks a name that other modules import from here.
+"src/tallyhouse/records.py" = ["PLC0414"]
+# Two short tests for an opening bracket read better than one with a tuple.
+"src/tallyhouse/subagents.py" = ["PIE810"]
+# Claude's tool call and the tool's result are two cases. Joined with `or`, the
+# condition is hard to read.
+"src/tallyhouse/boundary.py" = ["SIM114"]
+
+[tool.mypy]
+python_version = "3.10"
+
+# The modules that users import first are held to stricter rules.
+[[tool.mypy.overrides]]
+module = [
+    "tallyhouse",
+    "tallyhouse.accessors",
+    "tallyhouse.config",
+    "tallyhouse.errors",
+    "tallyhouse.identity",
+    "tallyhouse.selftest",
+]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_return_any = true
+no_implicit_optional = true
