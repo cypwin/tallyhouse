@@ -1,0 +1,10 @@
+# An invented projects.yaml for the invented transcripts beside it.
+projects:
+  alpha:
+    cwd_patterns:
+      - /fake-home/alpha
+      - /fake-home/alpha-clone
+    aliases:
+      - legacy-name
+    portfolio: true
+    first_seen: "2026-01-01"

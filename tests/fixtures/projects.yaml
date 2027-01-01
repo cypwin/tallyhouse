@@ -1,0 +1,34 @@
+# An invented projects.yaml. marble_sorter has three working directories: the project,
+# its worktrees and a second clone. All three count as one project. The matcher is plain
+# fnmatch, so the made-up /fake-home/alice need not exist.
+
+projects:
+  marble_sorter:
+    cwd_patterns:
+      - /fake-home/alice/marble_sorter
+      - /fake-home/alice/marble_sorter/.claude/worktrees/*
+      - /tmp/claude/marble_sorter
+    first_seen: "2026-01-01"
+    portfolio: true
+    notes: Has a second clone in a scratch folder.
+
+  DUCKWEED:
+    cwd_patterns:
+      - /fake-home/alice/DUCKWEED
+    first_seen: "2026-01-01"
+
+  PAPER_LANTERN:
+    cwd_patterns:
+      - /fake-home/alice/PAPER_LANTERN
+      - /fake-home/alice/PAPER_LANTERN/.claude/worktrees/*
+    first_seen: "2026-01-01"
+    portfolio: true
+
+  # aggregate_under files a sub-folder's sessions under the parent project.
+  allotment:
+    cwd_patterns:
+      - /fake-home/alice/allotment/beds/NW
+      - /fake-home/alice/allotment/beds/NW/*
+    first_seen: "2026-01-01"
+    portfolio: true
+    aggregate_under: allotment
