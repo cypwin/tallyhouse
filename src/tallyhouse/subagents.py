@@ -372,11 +372,39 @@ def journal_report_text(res: object) -> str:
     return _json_text(res)
 
 
+# The most spaces that ``indent=2`` may put in front of the lines of one value: what
+# 10,000 levels of one item each need. Up to Python 3.13 the decoder reads no deeper.
+_MAX_INDENTATION = 200_000_000
+
+
+def _indentation_over(value: object, limit: int) -> bool:
+    """Whether ``indent=2`` would put more than ``limit`` spaces in front of the lines
+    of ``value``. The spaces grow with the square of the depth, so a value of 200 KB
+    can need 20 GB. Goes down level by level, without recursion, and stops at the limit.
+    """
+    spaces = pad = 0
+    layer = [value] if isinstance(value, (list, tuple, dict)) else []
+    while layer:
+        inner: list[list | tuple | dict] = []
+        for box in layer:
+            if box:
+                spaces += len(box) * (pad + 2) + pad   # a line for each item, one for the closer
+            if spaces > limit:
+                return True
+            inner.extend(x for x in (box.values() if isinstance(box, dict) else box)
+                         if isinstance(x, (list, tuple, dict)))
+        layer, pad = inner, pad + 2
+    return False
+
+
 def _json_text(value: object) -> str:
     """``json.dumps(value, indent=2, default=str)``, at any depth.
 
     ``json.dumps`` fails on very deep values with a ``RecursionError``; those are
-    printed by :func:`_dumps_without_recursion`, with the same text."""
+    printed by :func:`_dumps_without_recursion`, with the same text. A value whose
+    indentation would pass ``_MAX_INDENTATION`` is printed whole on one line."""
+    if _indentation_over(value, _MAX_INDENTATION):
+        return _dumps_without_recursion(value, indent=False)
     try:
         return json.dumps(value, indent=2, default=str)
     except RecursionError:
@@ -419,15 +447,16 @@ class _Open:
     first: bool = True
 
 
-def _dumps_without_recursion(value: object) -> str:
+def _dumps_without_recursion(value: object, *, indent: bool = True) -> str:
     """The text ``json.dumps(value, indent=2, default=str)`` prints, built
-    with an explicit stack so no depth can overflow it.
+    with an explicit stack so no depth can overflow it. With ``indent=False`` it is
+    the text without ``indent=2``: everything on one line.
 
     Same layout (two-space indent, ``","`` and ``": "``), same escaping
     (``ensure_ascii``), same numbers, ``NaN``/``Infinity``, tuples as lists,
     ``str()`` for any other object, and the same ``ValueError`` on a
-    circular reference. Only called where ``json.dumps`` overflowed; a test
-    pins the two to identical output.
+    circular reference. Only called where ``json.dumps`` overflowed or its text
+    would be too large; a test pins the two to identical output.
     """
     out: list[str] = []
     stack: list[_Open] = []
@@ -458,10 +487,13 @@ def _dumps_without_recursion(value: object) -> str:
         if nxt is None:
             stack.pop()
             open_ids.discard(top.ident)
-            out.append("\n" + "  " * top.depth + top.closer)
+            out.append(("\n" + "  " * top.depth if indent else "") + top.closer)
             continue
         key, child = nxt
-        out.append(("\n" if top.first else ",\n") + "  " * (top.depth + 1))
+        if indent:
+            out.append(("\n" if top.first else ",\n") + "  " * (top.depth + 1))
+        elif not top.first:
+            out.append(", ")
         top.first = False
         if top.is_dict:
             out.append(json.dumps(_key_text(key)) + ": ")
@@ -485,15 +517,19 @@ def _stringify_result(res: object) -> str:
                 # Not JSON, or JSON nested past the decoder's limit: either
                 # way the string as written is the verbatim result.
                 return stripped
+            if _indentation_over(obj, _MAX_INDENTATION):
+                return _led_by_summary(obj, stripped)   # as written, not on one line
             return _stringify_result(obj)
         return stripped
-    if isinstance(res, dict):
-        summary = res.get("summary")
-        body = _json_text(res)
-        if isinstance(summary, str) and summary.strip():
-            return f"{summary.strip()}\n\n{body}"
-        return body
-    return _json_text(res) if res is not None else ""
+    return _led_by_summary(res, _json_text(res)) if res is not None else ""
+
+
+def _led_by_summary(value: object, body: str) -> str:
+    """``body``, after the ``summary`` of ``value`` when it is an object with one."""
+    summary = value.get("summary") if isinstance(value, dict) else None
+    if isinstance(summary, str) and summary.strip():
+        return f"{summary.strip()}\n\n{body}"
+    return body
 
 
 def _roots(
